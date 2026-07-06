@@ -26,5 +26,11 @@ Route::prefix('v1')->group(function () {
         // Administration
         Route::apiResource('companies', \App\Domains\Administration\Presentation\Controllers\CompanyController::class);
         Route::apiResource('farms', \App\Domains\Administration\Presentation\Controllers\FarmController::class);
+
+        // Livestock
+        Route::apiResource('lots', \App\Domains\Livestock\Presentation\Controllers\LotController::class);
+        Route::apiResource('animals', \App\Domains\Livestock\Presentation\Controllers\AnimalController::class);
+        Route::get('animals/{animalId}/weights', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'index']);
+        Route::post('animals/{animalId}/weights', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'store']);
     });
 });
