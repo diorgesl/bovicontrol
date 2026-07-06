@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend — Lint, Static Analysis & Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bovicontrol_test
+          POSTGRES_USER: bovicontrol
+          POSTGRES_PASSWORD: bovicontrol_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, redis, bcmath, intl, zip
+          coverage: xdebug
+
+      - name: Install dependencies
+        working-directory: backend
+        run: composer install --prefer-dist --no-progress
+
+      - name: Copy .env
+        working-directory: backend
+        run: cp .env.ci .env
+
+      - name: Generate app key
+        working-directory: backend
+        run: php artisan key:generate
+
+      - name: Run Laravel Pint (lint)
+        working-directory: backend
+        run: vendor/bin/pint --test
+
+      - name: Run PHPStan (static analysis)
+        working-directory: backend
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Run migrations
+        working-directory: backend
+        run: php artisan migrate --path=database/migrations/master --database=master
+
+      - name: Run tests
+        working-directory: backend
+        run: php artisan test --coverage --min=80
+
+  frontend:
+    name: Frontend — Lint, Type Check & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: TypeScript check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Lint
+        working-directory: frontend
+        run: npx eslint src/
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
