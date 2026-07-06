@@ -1,0 +1,41 @@
+# Dependencies
+/vendor
+/node_modules
+
+# Build
+/public/build
+/public/hot
+/storage/*.key
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker/mysql
+docker/postgres/data
+
+# Logs
+*.log
+storage/logs/*.log
+
+# Testing
+.phpunit.result.cache
+coverage/
+.coverage
+
+# Temp
+tmp/
+temp/
