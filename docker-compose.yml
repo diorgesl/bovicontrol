@@ -1,0 +1,55 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - bovicontrol
+
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend:/var/www
+    env_file:
+      - .env.docker
+    networks:
+      - bovicontrol
+    depends_on:
+      - postgres_master
+      - redis
+
+  postgres_master:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bovicontrol_master
+      POSTGRES_USER: bovicontrol
+      POSTGRES_PASSWORD: bovicontrol_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_master:/var/lib/postgresql/data
+    networks:
+      - bovicontrol
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - bovicontrol
+
+networks:
+  bovicontrol:
+
+volumes:
+  pgdata_master:
+  redisdata:
