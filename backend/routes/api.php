@@ -7,11 +7,24 @@ use App\Shared\Infrastructure\Middleware\TenantMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    // Public auth routes
     Route::post('auth/login', [AuthController::class, 'login']);
     Route::post('auth/refresh', [AuthController::class, 'refresh']);
-    Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+    Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('auth/reset-password', [AuthController::class, 'resetPassword']);
+
+    // Auth routes (token-based, no session)
+    Route::post('auth/logout', [AuthController::class, 'logout']);
 
     Route::middleware(['auth:sanctum', TenantMiddleware::class])->group(function () {
-        // Protected tenant-scoped routes will go here
+        // User management
+        Route::apiResource('users', \App\Domains\Identity\Presentation\Controllers\UserController::class)
+            ->except(['store']);
+        Route::post('users', [\App\Domains\Identity\Presentation\Controllers\UserController::class, 'store']);
+        Route::post('users/invite', [\App\Domains\Identity\Presentation\Controllers\UserController::class, 'invite']);
+
+        // Administration
+        Route::apiResource('companies', \App\Domains\Administration\Presentation\Controllers\CompanyController::class);
+        Route::apiResource('farms', \App\Domains\Administration\Presentation\Controllers\FarmController::class);
     });
 });

@@ -30,7 +30,10 @@ final class LoginUseCase
         if (! $tenantUser) { throw new \RuntimeException('User not associated with this tenant.', 403); }
         $accessToken = $this->createAccessToken($user, $tenant, $tenantUser);
         $refreshToken = Str::random(64);
-        DB::connection('master')->table('users')->where('id', $user->id)->update(['last_login_at' => now()]);
+        DB::connection('master')->table('users')->where('id', $user->id)->update([
+            'last_login_at' => now(),
+            'remember_token' => $refreshToken,
+        ]);
         return [
             'access_token' => $accessToken,
             'refresh_token' => $refreshToken,
