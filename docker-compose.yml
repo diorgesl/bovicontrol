@@ -1,6 +1,7 @@
 services:
   nginx:
     image: nginx:1.27-alpine
+    restart: unless-stopped
     ports:
       - "8080:80"
     volumes:
@@ -15,6 +16,7 @@ services:
     build:
       context: ./docker/php
       dockerfile: Dockerfile
+    restart: unless-stopped
     volumes:
       - ./backend:/var/www
     env_file:
@@ -22,11 +24,14 @@ services:
     networks:
       - bovicontrol
     depends_on:
-      - postgres_master
-      - redis
+      postgres_master:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   postgres_master:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: bovicontrol_master
       POSTGRES_USER: bovicontrol
@@ -35,15 +40,26 @@ services:
       - "5432:5432"
     volumes:
       - pgdata_master:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bovicontrol"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     networks:
       - bovicontrol
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     networks:
       - bovicontrol
 
