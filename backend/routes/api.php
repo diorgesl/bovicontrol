@@ -16,7 +16,7 @@ Route::prefix('v1')->group(function () {
     // Auth routes (token-based, no session)
     Route::post('auth/logout', [AuthController::class, 'logout']);
 
-    Route::middleware(['auth:sanctum', TenantMiddleware::class])->group(function () {
+    Route::middleware([\App\Shared\Infrastructure\Middleware\JwtAuthMiddleware::class, TenantMiddleware::class])->group(function () {
         // User management
         Route::apiResource('users', \App\Domains\Identity\Presentation\Controllers\UserController::class)
             ->except(['store']);
