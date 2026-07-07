@@ -1,6 +1,14 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Login from './pages/Login'
+import AppLayout from './components/layout/AppLayout'
+import Dashboard from './pages/Dashboard'
+import LotList from './pages/LotList'
+import LotDetail from './pages/LotDetail'
+import Financial from './pages/Financial'
+import Commercial from './pages/Commercial'
+import Suppliers from './pages/Suppliers'
+import Customers from './pages/Customers'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
 
@@ -16,7 +24,16 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={<ProtectedRoute><div className="p-8"><h1 className="text-2xl font-bold">Dashboard</h1></div></ProtectedRoute>} />
+          <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="lots" element={<LotList />} />
+            <Route path="lots/:id" element={<LotDetail />} />
+            <Route path="financial" element={<Financial />} />
+            <Route path="commercial" element={<Commercial />} />
+            <Route path="suppliers" element={<Suppliers />} />
+            <Route path="customers" element={<Customers />} />
+          </Route>
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
