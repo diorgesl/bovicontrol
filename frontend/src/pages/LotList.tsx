@@ -12,67 +12,96 @@ export default function LotList() {
 
   const lots = data?.data ?? []
 
-  if (isLoading) return <div className="text-neutral-500">Carregando...</div>
+  if (isLoading) return <div className="text-[#6B7B8D] text-sm">Carregando...</div>
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">Lotes</h2>
-        <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 bg-neutral-900 text-white px-4 py-2 rounded-md text-sm">
-          <Plus className="h-4 w-4" /> Novo Lote
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h2 className="font-display text-[1.75rem] font-semibold text-[#1B2838] tracking-tight mb-1">Lotes</h2>
+          <p className="text-[#6B7B8D] text-sm">{lots.length} lotes cadastrados</p>
+        </div>
+        <button onClick={() => setShowForm(!showForm)} className="btn-primary">
+          <Plus className="h-4 w-4" /> Novo lote
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={e => { e.preventDefault(); createLot.mutate(form); setShowForm(false) }}
-          className="bg-white rounded-xl border p-6 mb-6 grid grid-cols-2 gap-4">
-          <input placeholder="Código (ex: L22)" value={form.code} onChange={e => setForm({...form, code: e.target.value})}
-            className="border rounded-md px-3 py-2 text-sm" required />
-          <select value={form.category} onChange={e => setForm({...form, category: e.target.value})}
-            className="border rounded-md px-3 py-2 text-sm">
-            <option value="fattening">Engorda</option><option value="rearing">Recria</option>
-            <option value="finishing">Terminação</option><option value="purchase">Compra</option>
-          </select>
-          <input type="date" placeholder="Data de início" value={form.start_date} onChange={e => setForm({...form, start_date: e.target.value})}
-            className="border rounded-md px-3 py-2 text-sm" required />
-          <input type="date" placeholder="Data prevista de venda" value={form.expected_end_date} onChange={e => setForm({...form, expected_end_date: e.target.value})}
-            className="border rounded-md px-3 py-2 text-sm" />
-          <input placeholder="Fazenda ID" value={form.farm_id} onChange={e => setForm({...form, farm_id: e.target.value})}
-            className="border rounded-md px-3 py-2 text-sm" required />
-          <input placeholder="Descrição" value={form.description} onChange={e => setForm({...form, description: e.target.value})}
-            className="border rounded-md px-3 py-2 text-sm col-span-2" />
-          <button type="submit" className="bg-neutral-900 text-white px-4 py-2 rounded-md text-sm col-span-2">Criar Lote</button>
+          className="card p-5 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="col-span-2 md:col-span-1">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#6B7B8D] mb-1 block">Código</label>
+            <input placeholder="ex: L22" value={form.code} onChange={e => setForm({...form, code: e.target.value})}
+              className="input-field w-full" required />
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#6B7B8D] mb-1 block">Categoria</label>
+            <select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="input-field w-full">
+              <option value="fattening">Engorda</option><option value="rearing">Recria</option>
+              <option value="finishing">Terminação</option><option value="purchase">Compra</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#6B7B8D] mb-1 block">Início</label>
+            <input type="date" value={form.start_date} onChange={e => setForm({...form, start_date: e.target.value})}
+              className="input-field w-full" required />
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#6B7B8D] mb-1 block">Venda prevista</label>
+            <input type="date" value={form.expected_end_date} onChange={e => setForm({...form, expected_end_date: e.target.value})}
+              className="input-field w-full" />
+          </div>
+          <div className="col-span-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#6B7B8D] mb-1 block">Fazenda ID</label>
+            <input placeholder="ID da fazenda" value={form.farm_id} onChange={e => setForm({...form, farm_id: e.target.value})}
+              className="input-field w-full" required />
+          </div>
+          <div className="col-span-2 md:col-span-4 flex gap-3">
+            <button type="submit" className="btn-primary">Criar lote</button>
+            <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">Cancelar</button>
+          </div>
         </form>
       )}
 
-      <div className="bg-white rounded-xl border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 border-b">
-            <tr>
-              <th className="text-left px-4 py-3">Código</th>
-              <th className="text-left px-4 py-3">Categoria</th>
-              <th className="text-right px-4 py-3">Qtd</th>
-              <th className="text-right px-4 py-3">Peso Méd.</th>
-              <th className="text-right px-4 py-3">GMD</th>
-              <th className="text-right px-4 py-3">ROI</th>
-              <th className="text-center px-4 py-3">Status</th>
-              <th className="px-4 py-3"></th>
+      <div className="card overflow-hidden">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-[#E8E2D8]">
+              <th className="table-header text-left px-5 py-3">Código</th>
+              <th className="table-header text-left px-5 py-3">Categoria</th>
+              <th className="table-header text-right px-5 py-3">Animais</th>
+              <th className="table-header text-right px-5 py-3">Peso méd.</th>
+              <th className="table-header text-right px-5 py-3">GMD</th>
+              <th className="table-header text-right px-5 py-3">ROI</th>
+              <th className="table-header text-center px-5 py-3">Status</th>
+              <th className="table-header px-5 py-3 w-10"></th>
             </tr>
           </thead>
           <tbody>
+            {lots.length === 0 && (
+              <tr><td colSpan={8} className="px-5 py-12 text-center text-[#6B7B8D] text-sm">Nenhum lote cadastrado. Crie seu primeiro lote acima.</td></tr>
+            )}
             {lots.map((lot: any) => (
-              <tr key={lot.id} className="border-b hover:bg-neutral-50">
-                <td className="px-4 py-3"><Link to={`/lots/${lot.id}`} className="text-neutral-900 font-medium hover:underline">{lot.code}</Link></td>
-                <td className="px-4 py-3 text-neutral-500">{lot.category}</td>
-                <td className="px-4 py-3 text-right">{lot.quantity}</td>
-                <td className="px-4 py-3 text-right">{lot.avg_weight_kg ? `${Number(lot.avg_weight_kg).toFixed(1)} kg` : '-'}</td>
-                <td className="px-4 py-3 text-right">{lot.gmd_kg ? `${Number(lot.gmd_kg).toFixed(3)}` : '-'}</td>
-                <td className="px-4 py-3 text-right">{lot.roi_percent ? `${Number(lot.roi_percent).toFixed(1)}%` : '-'}</td>
-                <td className="px-4 py-3 text-center">
-                  <span className={`text-xs px-2 py-1 rounded-full ${lot.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-neutral-100 text-neutral-500'}`}>{lot.status}</span>
+              <tr key={lot.id} className="table-row">
+                <td className="px-5 py-3.5">
+                  <Link to={`/lots/${lot.id}`} className="font-semibold text-[#1B2838] hover:text-[#B8860B] transition-colors">{lot.code}</Link>
                 </td>
-                <td className="px-4 py-3">
-                  <button onClick={() => deleteLot.mutate(lot.id)} className="text-red-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                <td className="px-5 py-3.5 text-[#6B7B8D] text-sm">{lot.category}</td>
+                <td className="px-5 py-3.5 text-right font-medium">{lot.quantity}</td>
+                <td className="px-5 py-3.5 text-right">{lot.avg_weight_kg ? `${Number(lot.avg_weight_kg).toFixed(0)} kg` : '-'}</td>
+                <td className="px-5 py-3.5 text-right font-medium">{lot.gmd_kg ? Number(lot.gmd_kg).toFixed(3) : '-'}</td>
+                <td className="px-5 py-3.5 text-right">
+                  <span className={Number(lot.roi_percent) > 0 ? 'text-[#4A6741]' : 'text-[#C4553A]'}>
+                    {lot.roi_percent ? `${Number(lot.roi_percent).toFixed(1)}%` : '-'}
+                  </span>
+                </td>
+                <td className="px-5 py-3.5 text-center">
+                  <span className={`inline-flex text-[0.6875rem] font-semibold uppercase tracking-wider px-2 py-1 rounded-full ${lot.status === 'active' ? 'badge-active' : 'badge-closed'}`}>{lot.status}</span>
+                </td>
+                <td className="px-5 py-3.5">
+                  <button onClick={() => { if (confirm('Excluir este lote?')) deleteLot.mutate(lot.id) }} className="btn-danger">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </td>
               </tr>
             ))}

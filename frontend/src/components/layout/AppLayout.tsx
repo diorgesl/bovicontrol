@@ -1,9 +1,9 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { LayoutDashboard, Beef, Wallet, ShoppingCart, Users, Truck, LogOut } from 'lucide-react'
+import { LayoutDashboard, Beef, Wallet, ShoppingCart, Users, Truck, LogOut, ChevronRight } from 'lucide-react'
 
 const navItems = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Painel' },
   { to: '/lots', icon: Beef, label: 'Lotes' },
   { to: '/financial', icon: Wallet, label: 'Financeiro' },
   { to: '/commercial', icon: ShoppingCart, label: 'Comercial' },
@@ -17,32 +17,38 @@ export default function AppLayout() {
   const { logout, user } = useAuth()
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      <aside className="w-64 bg-white border-r flex flex-col">
-        <div className="p-6 border-b">
-          <h1 className="text-lg font-bold">🐂 BoviControl</h1>
-          <p className="text-xs text-neutral-500 mt-1">{user?.tenant?.name}</p>
+    <div className="flex h-screen">
+      <aside className="sidebar-bg w-60 flex flex-col shrink-0">
+        <div className="px-5 py-6 border-b border-white/8">
+          <h1 className="font-display text-xl font-semibold text-[#FBF7F0] tracking-tight">BoviControl</h1>
+          <p className="text-[#A8998C] text-xs mt-1 font-medium tracking-wide uppercase">{user?.tenant?.name || 'Fazenda'}</p>
         </div>
-        <nav className="flex-1 p-4 space-y-1">
-          {navItems.map(({ to, icon: Icon, label }) => (
-            <Link key={to} to={to}
-              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                location.pathname.startsWith(to) ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
-              }`}>
-              <Icon className="h-4 w-4" /> {label}
-            </Link>
-          ))}
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-auto">
+          {navItems.map(({ to, icon: Icon, label }) => {
+            const isActive = location.pathname === to || (to !== '/dashboard' && location.pathname.startsWith(to))
+            return (
+              <Link key={to} to={to}
+                className={`sidebar-link flex items-center gap-3 px-3 py-2.5 ${isActive ? 'active' : ''}`}>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
+                {isActive && <ChevronRight className="h-3 w-3 ml-auto opacity-60" />}
+              </Link>
+            )
+          })}
         </nav>
-        <div className="p-4 border-t">
-          <div className="text-sm text-neutral-500 mb-2">{user?.name}</div>
+        <div className="px-5 py-4 border-t border-white/8">
+          <p className="text-[#A8998C] text-xs mb-3 truncate">{user?.name}</p>
           <button onClick={() => { logout(); navigate('/login') }}
-            className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600 w-full">
-            <LogOut className="h-4 w-4" /> Sair
+            className="flex items-center gap-2 text-xs font-medium text-[#C4553A] hover:text-[#D4654A] transition-colors w-full">
+            <LogOut className="h-3.5 w-3.5" />
+            Sair da conta
           </button>
         </div>
       </aside>
-      <main className="flex-1 overflow-auto p-8">
-        <Outlet />
+      <main className="flex-1 overflow-auto bg-[#FBF7F0]">
+        <div className="max-w-6xl mx-auto px-8 py-8">
+          <Outlet />
+        </div>
       </main>
     </div>
   )

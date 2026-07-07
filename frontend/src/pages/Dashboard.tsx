@@ -1,32 +1,50 @@
 import { useFetch } from '../hooks/useApi'
+import { TrendingUp, TrendingDown, DollarSign, Scale, Beef, Target } from 'lucide-react'
+
+const kpiConfig = [
+  { key: 'active_lots', label: 'Lotes ativos', icon: Beef, color: '#2C1810', format: (v: any) => v ?? '-' },
+  { key: 'total_animals', label: 'Animais', icon: Target, color: '#4A6741', format: (v: any) => v ?? '-' },
+  { key: 'capital_invested', label: 'Capital investido', icon: DollarSign, color: '#1B2838', prefix: 'R$ ', format: (v: any) => v ? `${Number(v).toLocaleString()}` : '-' },
+  { key: 'net_position', label: 'Resultado líquido', icon: TrendingUp, color: '#B8860B', prefix: 'R$ ', format: (v: any) => {
+    if (!v) return '-'
+    const n = Number(v)
+    return `${n >= 0 ? '+' : ''}${n.toLocaleString()}`
+  }},
+  { key: 'avg_roi_percent', label: 'ROI médio', icon: TrendingUp, color: '#4A6741', format: (v: any) => v != null ? `${Number(v).toFixed(1)}%` : '-' },
+  { key: 'avg_weight_kg', label: 'Peso médio', icon: Scale, color: '#6B7B8D', format: (v: any) => v ? `${Number(v).toFixed(0)} kg` : '-' },
+  { key: 'avg_gmd_kg', label: 'GMD médio', icon: TrendingUp, color: '#B8860B', format: (v: any) => v ? `${Number(v).toFixed(3)} kg/dia` : '-' },
+  { key: 'total_costs', label: 'Custos totais', icon: TrendingDown, color: '#C4553A', prefix: 'R$ ', format: (v: any) => v ? `${Number(v).toLocaleString()}` : '-' },
+]
 
 export default function Dashboard() {
   const { data, isLoading } = useFetch('/dashboard/widgets/kpi-summary')
   const d = data?.data?.indicators
 
-  if (isLoading) return <div className="text-neutral-500">Carregando...</div>
-
-  const cards = [
-    { label: 'Lotes Ativos', value: d?.active_lots ?? '-', color: 'border-blue-500' },
-    { label: 'Total Animais', value: d?.total_animals ?? '-', color: 'border-green-500' },
-    { label: 'Capital Investido', value: d?.capital_invested ? `R$ ${Number(d.capital_invested).toLocaleString()}` : '-', color: 'border-purple-500' },
-    { label: 'ROI Médio', value: d?.avg_roi_percent != null ? `${d.avg_roi_percent}%` : '-', color: 'border-orange-500' },
-    { label: 'GMD Médio', value: d?.avg_gmd_kg ? `${d.avg_gmd_kg} kg/dia` : '-', color: 'border-teal-500' },
-    { label: 'Peso Médio', value: d?.avg_weight_kg ? `${d.avg_weight_kg} kg` : '-', color: 'border-pink-500' },
-    { label: 'Receitas', value: d?.total_revenues ? `R$ ${Number(d.total_revenues).toLocaleString()}` : '-', color: 'border-emerald-500' },
-    { label: 'Custos', value: d?.total_costs ? `R$ ${Number(d.total_costs).toLocaleString()}` : '-', color: 'border-red-500' },
-  ]
+  if (isLoading) return <div className="text-[#6B7B8D] text-sm">Carregando...</div>
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Dashboard</h2>
+      <h2 className="font-display text-[1.75rem] font-semibold text-[#1B2838] tracking-tight mb-1">Painel</h2>
+      <p className="text-[#6B7B8D] text-sm mb-8">Visão geral da operação</p>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map(({ label, value, color }) => (
-          <div key={label} className={`bg-white rounded-xl border-l-4 ${color} p-4 shadow-sm`}>
-            <div className="text-sm text-neutral-500">{label}</div>
-            <div className="text-xl font-bold mt-1">{value}</div>
+        {kpiConfig.map(({ key, label, icon: Icon, color, format }) => (
+          <div key={key} className="card kpi-card p-5" style={{ borderLeftColor: color }}>
+            <div className="flex items-start justify-between mb-3">
+              <span className="kpi-label">{label}</span>
+              <Icon className="h-4 w-4 shrink-0" style={{ color }} />
+            </div>
+            <div className="kpi-number">{format(d?.[key])}</div>
           </div>
         ))}
+      </div>
+
+      <div className="mt-10 card p-8 text-center">
+        <p className="font-display text-xl text-[#1B2838] mb-2">Bem-vindo ao BoviControl</p>
+        <p className="text-[#6B7B8D] text-sm max-w-md mx-auto">
+          Navegue pelos lotes para ver o desempenho de cada unidade de negócio.
+          Registre pesagens, custos e vendas para manter os indicadores atualizados.
+        </p>
       </div>
     </div>
   )
