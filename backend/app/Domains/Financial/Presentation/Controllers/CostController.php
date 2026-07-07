@@ -61,6 +61,26 @@ final class CostController extends Controller
         return response()->json(['data' => $cost]);
     }
 
+    public function update(Request $request, string $id): JsonResponse
+    {
+        $cost = DB::table('costs')->where('id', $id)->whereNull('deleted_at')->first();
+        if (! $cost) { return response()->json(['error' => ['code' => 'NOT_FOUND', 'message' => 'Cost not found']], 404); }
+        if ($cost->status === 'paid') {
+            return response()->json(['error' => ['code' => 'COST_PAID', 'message' => 'Cannot update a paid cost']], 409);
+        }
+        $data = $request->validate([
+            'description' => ['string', 'max:255'], 'amount' => ['numeric', 'min:0.01'],
+            'cost_date' => ['date'], 'due_date' => ['nullable', 'date'],
+            'category_id' => ['uuid'], 'notes' => ['nullable', 'string'],
+        ]);
+        if (isset($data['amount']) && $cost->lot_id) {
+            DB::table('lots')->where('id', $cost->lot_id)->decrement('total_costs', $cost->amount);
+            DB::table('lots')->where('id', $cost->lot_id)->increment('total_costs', $data['amount']);
+        }
+        DB::table('costs')->where('id', $id)->update(array_merge($data, ['updated_at' => now()]));
+        return response()->json(['data' => DB::table('costs')->where('id', $id)->first()]);
+    }
+
     public function pay(Request $request, string $id): JsonResponse
     {
         $cost = DB::table('costs')->where('id', $id)->whereNull('deleted_at')->first();

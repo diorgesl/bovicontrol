@@ -29,20 +29,29 @@ Route::prefix('v1')->group(function () {
 
         // Livestock
         Route::apiResource('lots', \App\Domains\Livestock\Presentation\Controllers\LotController::class);
+        Route::post('lots/{id}/close', \App\Domains\Livestock\Presentation\Controllers\LotCloseController::class);
         Route::apiResource('animals', \App\Domains\Livestock\Presentation\Controllers\AnimalController::class);
+        Route::post('animals/bulk', [\App\Domains\Livestock\Presentation\Controllers\AnimalController::class, 'bulk']);
         Route::get('animals/{animalId}/weights', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'index']);
         Route::post('animals/{animalId}/weights', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'store']);
+        Route::post('weights/bulk', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'bulk']);
+        Route::apiResource('health-records', \App\Domains\Livestock\Presentation\Controllers\HealthController::class)->only(['index', 'store']);
+        Route::post('mortality-records', [\App\Domains\Livestock\Presentation\Controllers\MortalityController::class, 'store']);
+        Route::post('movements', [\App\Domains\Livestock\Presentation\Controllers\MovementController::class, 'store']);
 
         // Financial
         Route::apiResource('categories', \App\Domains\Financial\Presentation\Controllers\CategoryController::class);
-        Route::apiResource('costs', \App\Domains\Financial\Presentation\Controllers\CostController::class)->except(['update']);
+        Route::apiResource('costs', \App\Domains\Financial\Presentation\Controllers\CostController::class);
         Route::post('costs/{id}/pay', [\App\Domains\Financial\Presentation\Controllers\CostController::class, 'pay']);
         Route::apiResource('revenues', \App\Domains\Financial\Presentation\Controllers\RevenueController::class);
+        Route::get('accounts-payable', [\App\Domains\Financial\Presentation\Controllers\AccountsPayableController::class, 'index']);
+        Route::get('accounts-receivable', [\App\Domains\Financial\Presentation\Controllers\AccountsReceivableController::class, 'index']);
         Route::get('cash-flow', [\App\Domains\Financial\Presentation\Controllers\CashFlowController::class, 'index']);
 
         // Commercial
         Route::apiResource('suppliers', \App\Domains\Commercial\Presentation\Controllers\SupplierController::class);
         Route::apiResource('customers', \App\Domains\Commercial\Presentation\Controllers\CustomerController::class);
+        Route::apiResource('purchases', \App\Domains\Commercial\Presentation\Controllers\PurchaseController::class)->only(['index', 'store', 'show']);
         Route::apiResource('sales', \App\Domains\Commercial\Presentation\Controllers\SaleController::class)->only(['index', 'store', 'show']);
 
         // Analytics

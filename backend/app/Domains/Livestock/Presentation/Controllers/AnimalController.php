@@ -70,4 +70,38 @@ final class AnimalController extends Controller
         DB::table('lots')->where('id', $animal->lot_id)->decrement('quantity');
         return response()->json(null, 204);
     }
+
+    public function bulk(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'lot_id' => ['required', 'uuid'], 'farm_id' => ['required', 'uuid'],
+            'animals' => ['required', 'array', 'min:1', 'max:200'],
+            'animals.*.tag' => ['required', 'string', 'max:50'],
+            'animals.*.sex' => ['required', 'string', 'in:male,female'],
+            'animals.*.breed' => ['nullable', 'string', 'max:100'],
+            'animals.*.category' => ['required', 'string', 'in:calf,yearling,adult'],
+            'animals.*.initial_weight_kg' => ['required', 'numeric', 'min:1'],
+            'animals.*.purchase_cost' => ['nullable', 'numeric'],
+        ]);
+        $created = 0; $failed = 0; $animals = [];
+        foreach ($data['animals'] as $item) {
+            $id = (string) Str::uuid();
+            try {
+                DB::table('animals')->insert([
+                    'id' => $id, 'lot_id' => $data['lot_id'], 'farm_id' => $data['farm_id'],
+                    'tag' => $item['tag'], 'sex' => $item['sex'], 'breed' => $item['breed'] ?? null,
+                    'category' => $item['category'], 'initial_weight_kg' => $item['initial_weight_kg'],
+                    'current_weight_kg' => $item['initial_weight_kg'],
+                    'current_weight_arroba' => bcdiv((string) $item['initial_weight_kg'], '15', 3),
+                    'entry_date' => now()->toDateString(), 'purchase_cost' => $item['purchase_cost'] ?? null,
+                    'status' => 'active', 'origin' => 'purchased',
+                    'created_at' => now(), 'updated_at' => now(), 'created_by' => $request->user()?->id ?? 'system',
+                ]);
+                $created++;
+                $animals[] = ['id' => $id, 'tag' => $item['tag']];
+            } catch (\Exception $e) { $failed++; }
+        }
+        DB::table('lots')->where('id', $data['lot_id'])->increment('quantity', $created);
+        return response()->json(['data' => ['created' => $created, 'failed' => $failed, 'animals' => $animals]], 201);
+    }
 }

@@ -63,4 +63,35 @@ final class WeightController extends Controller
         }
         return response()->json(['data' => DB::table('weight_records')->where('id', $id)->first()], 201);
     }
+
+    public function bulk(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'weighed_at' => ['required', 'date', 'before_or_equal:today'],
+            'method' => ['nullable', 'string', 'in:manual,scale,rfid_scale'],
+            'records' => ['required', 'array', 'min:1', 'max:500'],
+            'records.*.animal_id' => ['required', 'uuid'],
+            'records.*.weight_kg' => ['required', 'numeric', 'min:1'],
+        ]);
+        $created = 0;
+        foreach ($data['records'] as $r) {
+            $animal = DB::table('animals')->where('id', $r['animal_id'])->whereNull('deleted_at')->first();
+            if (! $animal) continue;
+            $id = (string) Str::uuid();
+            DB::table('weight_records')->insert([
+                'id' => $id, 'animal_id' => $r['animal_id'], 'lot_id' => $animal->lot_id,
+                'farm_id' => $animal->farm_id, 'weight_kg' => $r['weight_kg'],
+                'weight_arroba' => bcdiv((string) $r['weight_kg'], '15', 3),
+                'weighed_at' => $data['weighed_at'], 'method' => $data['method'] ?? 'manual',
+                'created_at' => now(), 'updated_at' => now(), 'created_by' => $request->user()?->id ?? 'system',
+            ]);
+            DB::table('animals')->where('id', $r['animal_id'])->update([
+                'current_weight_kg' => $r['weight_kg'],
+                'current_weight_arroba' => bcdiv((string) $r['weight_kg'], '15', 3),
+                'last_weight_date' => $data['weighed_at'], 'updated_at' => now(),
+            ]);
+            $created++;
+        }
+        return response()->json(['data' => ['created' => $created, 'failed' => count($data['records']) - $created]], 201);
+    }
 }
