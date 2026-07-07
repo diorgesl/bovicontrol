@@ -32,5 +32,20 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('animals', \App\Domains\Livestock\Presentation\Controllers\AnimalController::class);
         Route::get('animals/{animalId}/weights', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'index']);
         Route::post('animals/{animalId}/weights', [\App\Domains\Livestock\Presentation\Controllers\WeightController::class, 'store']);
+
+        // Financial
+        Route::apiResource('categories', \App\Domains\Financial\Presentation\Controllers\CategoryController::class);
+        Route::apiResource('costs', \App\Domains\Financial\Presentation\Controllers\CostController::class)->except(['update']);
+        Route::post('costs/{id}/pay', [\App\Domains\Financial\Presentation\Controllers\CostController::class, 'pay']);
+        Route::apiResource('revenues', \App\Domains\Financial\Presentation\Controllers\RevenueController::class);
+        Route::get('cash-flow', [\App\Domains\Financial\Presentation\Controllers\CashFlowController::class, 'index']);
+
+        // Commercial
+        Route::apiResource('suppliers', \App\Domains\Commercial\Presentation\Controllers\SupplierController::class);
+        Route::apiResource('customers', \App\Domains\Commercial\Presentation\Controllers\CustomerController::class);
+        Route::apiResource('sales', \App\Domains\Commercial\Presentation\Controllers\SaleController::class)->only(['index', 'store', 'show']);
+
+        // Analytics
+        Route::get('dashboard/widgets/kpi-summary', [\App\Domains\Analytics\Presentation\Controllers\DashboardController::class, 'kpiSummary']);
     });
 });
