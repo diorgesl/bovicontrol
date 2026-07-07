@@ -3,92 +3,112 @@ import { useFetch, useCreate } from '../hooks/useApi'
 import { Plus, ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 
+const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
+const Select = (p: any) => <select {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
+
 export default function LotDetail() {
   const { id } = useParams()
   const { data, isLoading } = useFetch(`/lots/${id}`)
   const { data: animalsData } = useFetch('/animals', { 'filter[lot_id]': id, per_page: 100 })
   const createAnimal = useCreate('/animals')
-  const createWeight = useCreate(`/animals/__ID__/weights`)
   const closeLot = useCreate(`/lots/${id}/close`)
   const [showAnimal, setShowAnimal] = useState(false)
   const [showWeight, setShowWeight] = useState(false)
-  const [animalForm, setAnimalForm] = useState({ lot_id: id || '', farm_id: '', tag: '', sex: 'male', breed: '', category: 'yearling', initial_weight_kg: '', entry_date: '', purchase_cost: '' })
-  const [weightAnimal, setWeightAnimal] = useState('')
-  const [weightKg, setWeightKg] = useState('')
+  const [af, setAf] = useState({ lot_id: id || '', farm_id: '', tag: '', sex: 'male', breed: '', category: 'yearling', initial_weight_kg: '', entry_date: '', purchase_cost: '' })
+  const [wa, setWa] = useState('')
+  const [wk, setWk] = useState('')
   const lot = data?.data
 
-  if (isLoading) return <div className="text-neutral-500">Carregando...</div>
-  if (!lot) return <div className="text-red-500">Lote não encontrado</div>
+  if (isLoading) return <div className="text-steel text-sm">Carregando...</div>
+  if (!lot) return <div className="text-clay">Lote não encontrado</div>
 
   const animals = animalsData?.data ?? []
+  const metrics = [
+    { l: 'Quantidade', v: lot.quantity },
+    { l: 'Peso médio', v: lot.avg_weight_kg ? `${Number(lot.avg_weight_kg).toFixed(1)} kg` : '-' },
+    { l: 'GMD', v: lot.gmd_kg ? `${Number(lot.gmd_kg).toFixed(3)} kg/dia` : '-' },
+    { l: 'ROI', v: lot.roi_percent ? `${Number(lot.roi_percent).toFixed(1)}%` : '-' },
+    { l: 'Capital investido', v: `R$ ${Number(lot.capital_invested || 0).toLocaleString()}` },
+    { l: 'Custos totais', v: `R$ ${Number(lot.total_costs || 0).toLocaleString()}` },
+    { l: 'Receitas', v: `R$ ${Number(lot.total_revenues || 0).toLocaleString()}` },
+    { l: 'Status', v: lot.status },
+  ]
 
   return (
     <div>
-      <Link to="/lots" className="flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 mb-4"><ArrowLeft className="h-4 w-4" /> Voltar</Link>
+      <Link to="/lots" className="inline-flex items-center gap-2 text-sm text-steel hover:text-ink transition-colors mb-4"><ArrowLeft className="h-4 w-4" /> Voltar para lotes</Link>
 
-      <div className="flex justify-between items-start mb-6">
+      <div className="flex items-start justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-bold">Lote {lot.code}</h2>
-          <p className="text-neutral-500">{lot.description || lot.category}</p>
+          <h2 className="font-display text-[1.75rem] font-semibold text-ink tracking-tight">Lote {lot.code}</h2>
+          <p className="text-steel text-sm mt-1">{lot.description || lot.category} · {lot.purpose}</p>
         </div>
         <div className="flex gap-2">
           {lot.status === 'active' && (
-            <button onClick={() => closeLot.mutate({ end_date: new Date().toISOString().slice(0, 10) })}
-              className="bg-orange-500 text-white px-4 py-2 rounded-md text-sm">Encerrar Lote</button>
+            <button onClick={() => { if (confirm('Encerrar este lote?')) closeLot.mutate({ end_date: new Date().toISOString().slice(0, 10) }) }}
+              className="bg-white border border-clay/30 text-clay font-medium text-sm px-4 py-2 rounded-md hover:bg-clay/5 transition-colors">Encerrar lote</button>
           )}
-          <button onClick={() => setShowAnimal(!showAnimal)}
-            className="flex items-center gap-2 bg-neutral-900 text-white px-4 py-2 rounded-md text-sm"><Plus className="h-4 w-4" /> Animal</button>
-          <button onClick={() => setShowWeight(!showWeight)}
-            className="flex items-center gap-2 bg-neutral-700 text-white px-4 py-2 rounded-md text-sm"><Plus className="h-4 w-4" /> Pesagem</button>
+          {lot.status === 'active' && (
+            <>
+              <button onClick={() => setShowAnimal(!showAnimal)} className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md inline-flex items-center gap-2 transition-colors"><Plus className="h-4 w-4" /> Animal</button>
+              <button onClick={() => setShowWeight(!showWeight)} className="bg-brass hover:bg-[#A0700A] text-white font-medium text-sm px-4 py-2 rounded-md inline-flex items-center gap-2 transition-colors"><Plus className="h-4 w-4" /> Pesagem</button>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-4 mb-6">
-        {[{l:'Quantidade',v:lot.quantity},{l:'Peso Médio',v:lot.avg_weight_kg?`${Number(lot.avg_weight_kg).toFixed(1)} kg`:'-'},{l:'GMD',v:lot.gmd_kg?`${Number(lot.gmd_kg).toFixed(3)} kg/dia`:'-'},{l:'ROI',v:lot.roi_percent?`${Number(lot.roi_percent).toFixed(1)}%`:'-'},{l:'Capital',v:`R$ ${Number(lot.capital_invested || 0).toLocaleString()}`},{l:'Custos',v:`R$ ${Number(lot.total_costs || 0).toLocaleString()}`},{l:'Receitas',v:`R$ ${Number(lot.total_revenues || 0).toLocaleString()}`},{l:'Status',v:lot.status}].map(({l,v})=>(
-          <div key={l} className="bg-white rounded-xl border p-3"><div className="text-xs text-neutral-500">{l}</div><div className="font-semibold">{v}</div></div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        {metrics.map(({ l, v }) => (
+          <div key={l} className="bg-white border border-sand rounded-lg p-4 shadow-sm">
+            <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-steel">{l}</div>
+            <div className="font-semibold text-ink mt-1">{v}</div>
+          </div>
         ))}
       </div>
 
       {showAnimal && (
-        <form onSubmit={e => { e.preventDefault(); createAnimal.mutate(animalForm); setShowAnimal(false) }}
-          className="bg-white rounded-xl border p-4 mb-4 grid grid-cols-3 gap-3">
-          <input placeholder="Brinco" value={animalForm.tag} onChange={e => setAnimalForm({...animalForm, tag: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <select value={animalForm.sex} onChange={e => setAnimalForm({...animalForm, sex: e.target.value})} className="border rounded-md px-3 py-2 text-sm">
-            <option value="male">Macho</option><option value="female">Fêmea</option></select>
-          <input placeholder="Raça" value={animalForm.breed} onChange={e => setAnimalForm({...animalForm, breed: e.target.value})} className="border rounded-md px-3 py-2 text-sm" />
-          <input type="number" step="0.1" placeholder="Peso inicial (kg)" value={animalForm.initial_weight_kg} onChange={e => setAnimalForm({...animalForm, initial_weight_kg: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input type="date" value={animalForm.entry_date} onChange={e => setAnimalForm({...animalForm, entry_date: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input placeholder="Fazenda ID" value={animalForm.farm_id} onChange={e => setAnimalForm({...animalForm, farm_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <button type="submit" className="bg-neutral-900 text-white px-4 py-2 rounded-md text-sm col-span-3">Adicionar Animal</button>
+        <form onSubmit={e => { e.preventDefault(); createAnimal.mutate(af); setShowAnimal(false) }}
+          className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
+          <Input placeholder="Brinco" value={af.tag} onChange={(e: any) => setAf({...af, tag: e.target.value})} required />
+          <Select value={af.sex} onChange={(e: any) => setAf({...af, sex: e.target.value})}><option value="male">Macho</option><option value="female">Fêmea</option></Select>
+          <Input placeholder="Raça" value={af.breed} onChange={(e: any) => setAf({...af, breed: e.target.value})} />
+          <Input type="number" step="0.1" placeholder="Peso inicial (kg)" value={af.initial_weight_kg} onChange={(e: any) => setAf({...af, initial_weight_kg: e.target.value})} required />
+          <Input type="date" value={af.entry_date} onChange={(e: any) => setAf({...af, entry_date: e.target.value})} required />
+          <Input placeholder="Fazenda ID" value={af.farm_id} onChange={(e: any) => setAf({...af, farm_id: e.target.value})} required />
+          <div className="col-span-3 flex gap-3">
+            <button type="submit" className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors">Adicionar animal</button>
+            <button type="button" onClick={() => setShowAnimal(false)} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md hover:border-leather transition-colors">Cancelar</button>
+          </div>
         </form>
       )}
 
       {showWeight && (
-        <form onSubmit={e => { e.preventDefault(); createWeight.mutate({ animal_id: weightAnimal, weight_kg: Number(weightKg), weighed_at: new Date().toISOString().slice(0,10) }); setShowWeight(false) }}
-          className="bg-white rounded-xl border p-4 mb-4 flex gap-3">
-          <input placeholder="Animal ID" value={weightAnimal} onChange={e => setWeightAnimal(e.target.value)} className="border rounded-md px-3 py-2 text-sm flex-1" required />
-          <input type="number" step="0.1" placeholder="Peso (kg)" value={weightKg} onChange={e => setWeightKg(e.target.value)} className="border rounded-md px-3 py-2 text-sm w-40" required />
-          <button type="submit" className="bg-neutral-900 text-white px-4 py-2 rounded-md text-sm">Registrar Pesagem</button>
+        <form onSubmit={e => { e.preventDefault(); createAnimal.mutate({ animal_id: wa, weight_kg: Number(wk), weighed_at: new Date().toISOString().slice(0,10) }); setShowWeight(false) }}
+          className="bg-white border border-sand rounded-lg p-5 mb-4 flex gap-3 shadow-sm">
+          <Input placeholder="Animal ID" value={wa} onChange={(e: any) => setWa(e.target.value)} required />
+          <Input type="number" step="0.1" placeholder="Peso (kg)" value={wk} onChange={(e: any) => setWk(e.target.value)} required />
+          <button type="submit" className="bg-brass hover:bg-[#A0700A] text-white font-medium text-sm px-4 py-2 rounded-md transition-colors shrink-0">Registrar</button>
         </form>
       )}
 
-      <h3 className="font-semibold mb-3">Animais ({animals.length})</h3>
-      <div className="bg-white rounded-xl border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 border-b">
-            <tr>
-              <th className="text-left px-4 py-3">Brinco</th><th className="text-left px-4 py-3">Sexo</th><th className="text-left px-4 py-3">Raça</th>
-              <th className="text-right px-4 py-3">Peso Inicial</th><th className="text-right px-4 py-3">Peso Atual</th><th className="text-center px-4 py-3">Status</th>
+      <h3 className="font-display text-lg font-semibold text-ink mb-3">Animais ({animals.length})</h3>
+      <div className="bg-white border border-sand rounded-lg overflow-hidden shadow-sm">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-sand bg-linen/50">
+              {['Brinco','Sexo','Raça','Peso inicial','Peso atual','Status'].map(h => <th key={h} className="text-[0.6875rem] font-semibold uppercase tracking-wider text-steel px-5 py-3 text-left">{h}</th>)}
             </tr>
           </thead>
           <tbody>
+            {animals.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-steel text-sm">Nenhum animal neste lote</td></tr>}
             {animals.map((a: any) => (
-              <tr key={a.id} className="border-b hover:bg-neutral-50">
-                <td className="px-4 py-3 font-medium">{a.tag}</td><td className="px-4 py-3 text-neutral-500">{a.sex}</td>
-                <td className="px-4 py-3 text-neutral-500">{a.breed || '-'}</td>
-                <td className="px-4 py-3 text-right">{Number(a.initial_weight_kg).toFixed(1)} kg</td>
-                <td className="px-4 py-3 text-right">{a.current_weight_kg ? `${Number(a.current_weight_kg).toFixed(1)} kg` : '-'}</td>
-                <td className="px-4 py-3 text-center"><span className={`text-xs px-2 py-1 rounded-full ${a.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-neutral-100 text-neutral-500'}`}>{a.status}</span></td>
+              <tr key={a.id} className="border-b border-sand/50 hover:bg-cream transition-colors">
+                <td className="px-5 py-3 font-semibold text-ink text-sm">{a.tag}</td>
+                <td className="px-5 py-3 text-steel text-sm">{a.sex}</td>
+                <td className="px-5 py-3 text-steel text-sm">{a.breed || '-'}</td>
+                <td className="px-5 py-3 text-sm">{Number(a.initial_weight_kg).toFixed(1)} kg</td>
+                <td className="px-5 py-3 text-sm font-medium">{a.current_weight_kg ? `${Number(a.current_weight_kg).toFixed(1)} kg` : '-'}</td>
+                <td className="px-5 py-3"><span className={`inline-flex text-[0.625rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${a.status === 'active' ? 'bg-moss/10 text-moss' : 'bg-steel/10 text-steel'}`}>{a.status}</span></td>
               </tr>
             ))}
           </tbody>

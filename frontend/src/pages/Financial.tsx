@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useFetch, useCreate } from '../hooks/useApi'
-import { Plus } from 'lucide-react'
+import { Plus, Eye, Pencil, Trash2 } from 'lucide-react'
+
+const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
 
 export default function Financial() {
   const { data: costsData } = useFetch('/costs', { per_page: 50 })
@@ -10,77 +12,90 @@ export default function Financial() {
   const createRevenue = useCreate('/revenues')
   const [showCost, setShowCost] = useState(false)
   const [showRevenue, setShowRevenue] = useState(false)
-  const [costForm, setCostForm] = useState({ category_id: '', description: '', amount: '', cost_date: '', lot_id: '', farm_id: '' })
-  const [revenueForm, setRevenueForm] = useState({ category_id: '', description: '', amount: '', revenue_date: '', lot_id: '', farm_id: '' })
+  const [cf, setCf] = useState({ category_id: '', description: '', amount: '', cost_date: '', lot_id: '', farm_id: '' })
+  const [rf, setRf] = useState({ category_id: '', description: '', amount: '', revenue_date: '', lot_id: '', farm_id: '' })
 
   const costs = costsData?.data ?? []
   const revenues = revenuesData?.data ?? []
-  const cf = cashFlow?.data
+  const cfData = cashFlow?.data
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Financeiro</h2>
-
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-xl border p-4"><div className="text-sm text-neutral-500">Receitas</div><div className="text-xl font-bold text-green-600">R$ {Number(cf?.total_income || 0).toLocaleString()}</div></div>
-        <div className="bg-white rounded-xl border p-4"><div className="text-sm text-neutral-500">Despesas</div><div className="text-xl font-bold text-red-600">R$ {Number(cf?.total_expense || 0).toLocaleString()}</div></div>
-        <div className="bg-white rounded-xl border p-4"><div className="text-sm text-neutral-500">Saldo</div><div className="text-xl font-bold">R$ {Number(cf?.closing_balance || 0).toLocaleString()}</div></div>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h2 className="font-display text-[1.75rem] font-semibold text-ink tracking-tight">Financeiro</h2>
+          <p className="text-steel text-sm mt-1">Custos, receitas e fluxo de caixa</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => { setShowCost(!showCost); setShowRevenue(false) }} className="bg-clay hover:bg-[#B04030] text-white font-medium text-sm px-4 py-2 rounded-md inline-flex items-center gap-2 transition-colors"><Plus className="h-4 w-4" /> Despesa</button>
+          <button onClick={() => { setShowRevenue(!showRevenue); setShowCost(false) }} className="bg-moss hover:bg-[#3D5535] text-white font-medium text-sm px-4 py-2 rounded-md inline-flex items-center gap-2 transition-colors"><Plus className="h-4 w-4" /> Receita</button>
+        </div>
       </div>
 
-      <div className="flex gap-4 mb-6">
-        <button onClick={() => { setShowCost(!showCost); setShowRevenue(false) }} className="flex items-center gap-2 bg-red-50 text-red-700 px-4 py-2 rounded-md text-sm"><Plus className="h-4 w-4" /> Nova Despesa</button>
-        <button onClick={() => { setShowRevenue(!showRevenue); setShowCost(false) }} className="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-md text-sm"><Plus className="h-4 w-4" /> Nova Receita</button>
+      <div className="grid grid-cols-3 gap-4 mb-6">
+        {[{ l: 'Receitas', v: `R$ ${Number(cfData?.total_income || 0).toLocaleString()}`, c: 'text-moss' },{ l: 'Despesas', v: `R$ ${Number(cfData?.total_expense || 0).toLocaleString()}`, c: 'text-clay' },{ l: 'Saldo', v: `R$ ${Number(cfData?.closing_balance || 0).toLocaleString()}`, c: 'text-ink' }].map(({ l, v, c }) => (
+          <div key={l} className="bg-white border border-sand rounded-lg p-5 shadow-sm">
+            <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-steel">{l}</div>
+            <div className={`font-display text-xl font-semibold mt-1 ${c}`}>{v}</div>
+          </div>
+        ))}
       </div>
 
       {showCost && (
-        <form onSubmit={e => { e.preventDefault(); createCost.mutate(costForm); setShowCost(false) }}
-          className="bg-white rounded-xl border p-4 mb-4 grid grid-cols-3 gap-3">
-          <input placeholder="Descrição" value={costForm.description} onChange={e => setCostForm({...costForm, description: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input type="number" step="0.01" placeholder="Valor" value={costForm.amount} onChange={e => setCostForm({...costForm, amount: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input type="date" value={costForm.cost_date} onChange={e => setCostForm({...costForm, cost_date: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input placeholder="Lote ID (opcional)" value={costForm.lot_id} onChange={e => setCostForm({...costForm, lot_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" />
-          <input placeholder="Fazenda ID (opcional)" value={costForm.farm_id} onChange={e => setCostForm({...costForm, farm_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" />
-          <input placeholder="Categoria ID" value={costForm.category_id} onChange={e => setCostForm({...costForm, category_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <button type="submit" className="bg-neutral-900 text-white px-4 py-2 rounded-md text-sm col-span-3">Registrar Despesa</button>
+        <form onSubmit={e => { e.preventDefault(); createCost.mutate(cf); setShowCost(false) }}
+          className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
+          <Input placeholder="Descrição" value={cf.description} onChange={(e: any) => setCf({...cf, description: e.target.value})} required />
+          <Input type="number" step="0.01" placeholder="Valor (R$)" value={cf.amount} onChange={(e: any) => setCf({...cf, amount: e.target.value})} required />
+          <Input type="date" value={cf.cost_date} onChange={(e: any) => setCf({...cf, cost_date: e.target.value})} required />
+          <Input placeholder="Lote ID" value={cf.lot_id} onChange={(e: any) => setCf({...cf, lot_id: e.target.value})} />
+          <Input placeholder="Fazenda ID" value={cf.farm_id} onChange={(e: any) => setCf({...cf, farm_id: e.target.value})} />
+          <Input placeholder="Categoria ID" value={cf.category_id} onChange={(e: any) => setCf({...cf, category_id: e.target.value})} required />
+          <div className="col-span-3 flex gap-3">
+            <button type="submit" className="bg-clay hover:bg-[#B04030] text-white font-medium text-sm px-4 py-2 rounded-md transition-colors">Registrar despesa</button>
+            <button type="button" onClick={() => setShowCost(false)} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md">Cancelar</button>
+          </div>
         </form>
       )}
 
       {showRevenue && (
-        <form onSubmit={e => { e.preventDefault(); createRevenue.mutate(revenueForm); setShowRevenue(false) }}
-          className="bg-white rounded-xl border p-4 mb-4 grid grid-cols-3 gap-3">
-          <input placeholder="Descrição" value={revenueForm.description} onChange={e => setRevenueForm({...revenueForm, description: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input type="number" step="0.01" placeholder="Valor" value={revenueForm.amount} onChange={e => setRevenueForm({...revenueForm, amount: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input type="date" value={revenueForm.revenue_date} onChange={e => setRevenueForm({...revenueForm, revenue_date: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <input placeholder="Lote ID (opcional)" value={revenueForm.lot_id} onChange={e => setRevenueForm({...revenueForm, lot_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" />
-          <input placeholder="Fazenda ID (opcional)" value={revenueForm.farm_id} onChange={e => setRevenueForm({...revenueForm, farm_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" />
-          <input placeholder="Categoria ID" value={revenueForm.category_id} onChange={e => setRevenueForm({...revenueForm, category_id: e.target.value})} className="border rounded-md px-3 py-2 text-sm" required />
-          <button type="submit" className="bg-neutral-900 text-white px-4 py-2 rounded-md text-sm col-span-3">Registrar Receita</button>
+        <form onSubmit={e => { e.preventDefault(); createRevenue.mutate(rf); setShowRevenue(false) }}
+          className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
+          <Input placeholder="Descrição" value={rf.description} onChange={(e: any) => setRf({...rf, description: e.target.value})} required />
+          <Input type="number" step="0.01" placeholder="Valor (R$)" value={rf.amount} onChange={(e: any) => setRf({...rf, amount: e.target.value})} required />
+          <Input type="date" value={rf.revenue_date} onChange={(e: any) => setRf({...rf, revenue_date: e.target.value})} required />
+          <Input placeholder="Lote ID" value={rf.lot_id} onChange={(e: any) => setRf({...rf, lot_id: e.target.value})} />
+          <Input placeholder="Fazenda ID" value={rf.farm_id} onChange={(e: any) => setRf({...rf, farm_id: e.target.value})} />
+          <Input placeholder="Categoria ID" value={rf.category_id} onChange={(e: any) => setRf({...rf, category_id: e.target.value})} required />
+          <div className="col-span-3 flex gap-3">
+            <button type="submit" className="bg-moss hover:bg-[#3D5535] text-white font-medium text-sm px-4 py-2 rounded-md transition-colors">Registrar receita</button>
+            <button type="button" onClick={() => setShowRevenue(false)} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md">Cancelar</button>
+          </div>
         </form>
       )}
 
-      <div className="grid grid-cols-2 gap-6">
-        <div>
-          <h3 className="font-semibold mb-3">Despesas</h3>
-          <div className="bg-white rounded-xl border overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-neutral-50 border-b"><tr><th className="text-left px-4 py-3">Descrição</th><th className="text-right px-4 py-3">Valor</th><th className="text-left px-4 py-3">Data</th><th className="text-center px-4 py-3">Status</th></tr></thead>
-              <tbody>{costs.map((c: any) => (
-                <tr key={c.id} className="border-b"><td className="px-4 py-3">{c.description}</td><td className="px-4 py-3 text-right text-red-600">R$ {Number(c.amount).toLocaleString()}</td><td className="px-4 py-3 text-neutral-500">{c.cost_date}</td><td className="px-4 py-3 text-center"><span className={`text-xs px-2 py-1 rounded-full ${c.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{c.status}</span></td></tr>
-              ))}</tbody>
-            </table>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {[{ title: 'Despesas', data: costs, c: 'text-clay' }, { title: 'Receitas', data: revenues, c: 'text-moss' }].map(({ title, data, c }) => (
+          <div key={title}>
+            <h3 className="font-display text-lg font-semibold text-ink mb-3">{title}</h3>
+            <div className="bg-white border border-sand rounded-lg overflow-hidden shadow-sm">
+              <table className="w-full">
+                <thead><tr className="border-b border-sand bg-linen/50">{['Descrição','Valor','Data','Status',''].map(h => <th key={h} className="text-[0.6875rem] font-semibold uppercase tracking-wider text-steel px-4 py-3 text-left">{h}</th>)}</tr></thead>
+                <tbody>
+                  {data.length === 0 && <tr><td colSpan={5} className="px-4 py-12 text-center text-steel text-sm">Nenhum registro</td></tr>}
+                  {data.map((r: any) => (
+                    <tr key={r.id} className="border-b border-sand/50 hover:bg-cream transition-colors">
+                      <td className="px-4 py-3 text-sm">{r.description}</td>
+                      <td className={`px-4 py-3 text-sm font-medium ${c}`}>R$ {Number(r.amount).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-steel text-sm">{r.cost_date || r.revenue_date}</td>
+                      <td className="px-4 py-3"><span className={`inline-flex text-[0.625rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${r.status === 'paid' || r.status === 'received' ? 'bg-moss/10 text-moss' : 'bg-brass/10 text-brass'}`}>{r.status}</span></td>
+                      <td className="px-4 py-3 flex gap-1"><button className="text-steel/40 hover:text-ink transition-colors"><Eye className="h-3.5 w-3.5" /></button><button className="text-steel/40 hover:text-brass transition-colors"><Pencil className="h-3.5 w-3.5" /></button><button className="text-steel/40 hover:text-clay transition-colors"><Trash2 className="h-3.5 w-3.5" /></button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-        <div>
-          <h3 className="font-semibold mb-3">Receitas</h3>
-          <div className="bg-white rounded-xl border overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-neutral-50 border-b"><tr><th className="text-left px-4 py-3">Descrição</th><th className="text-right px-4 py-3">Valor</th><th className="text-left px-4 py-3">Data</th><th className="text-center px-4 py-3">Status</th></tr></thead>
-              <tbody>{revenues.map((r: any) => (
-                <tr key={r.id} className="border-b"><td className="px-4 py-3">{r.description}</td><td className="px-4 py-3 text-right text-green-600">R$ {Number(r.amount).toLocaleString()}</td><td className="px-4 py-3 text-neutral-500">{r.revenue_date}</td><td className="px-4 py-3 text-center"><span className={`text-xs px-2 py-1 rounded-full ${r.status === 'received' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{r.status}</span></td></tr>
-              ))}</tbody>
-            </table>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   )
