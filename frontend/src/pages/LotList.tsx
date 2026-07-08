@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFetch, useCreate, useUpdate, useDelete } from '../hooks/useApi'
+import { useFarms } from '../hooks/useSelects'
+import FieldSelect from '../components/ui/FieldSelect'
+import { label, lotCategory } from '../lib/labels'
 import { Plus, Pencil, Trash2, Eye } from 'lucide-react'
 
 export default function LotList() {
@@ -12,6 +15,7 @@ export default function LotList() {
   const [editId, setEditId] = useState<string | null>(null)
   const [f, setF] = useState({ farm_id: '', code: '', category: 'fattening', purpose: 'fattening', start_date: '', expected_end_date: '', description: '' })
 
+  const { options: farmOptions } = useFarms()
   const lots = data?.data ?? []
   if (isLoading) return <div className="text-steel text-sm">Carregando...</div>
 
@@ -43,7 +47,7 @@ export default function LotList() {
           </Field>
           <Field label="Início"><Input type="date" value={f.start_date} onChange={(e: any) => setF({...f, start_date: e.target.value})} required /></Field>
           <Field label="Venda prevista"><Input type="date" value={f.expected_end_date} onChange={(e: any) => setF({...f, expected_end_date: e.target.value})} /></Field>
-          <div className="col-span-2"><Field label="Fazenda ID"><Input placeholder="ID da fazenda" value={f.farm_id} onChange={(e: any) => setF({...f, farm_id: e.target.value})} required /></Field></div>
+          <div className="col-span-2"><FieldSelect label="Fazenda" options={farmOptions} value={f.farm_id} onChange={(e: any) => setF({...f, farm_id: e.target.value})} required /></div>
           <div className="col-span-2 md:col-span-4 flex gap-3">
             <button type="submit" className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors">{editId ? 'Salvar' : 'Criar lote'}</button>
             <button type="button" onClick={() => { setShow(false); setEditId(null) }} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md hover:border-leather hover:text-leather transition-colors">Cancelar</button>
@@ -65,7 +69,7 @@ export default function LotList() {
             {lots.map((lot: any) => (
               <tr key={lot.id} className="border-b border-sand/50 hover:bg-cream transition-colors">
                 <td className="px-5 py-3.5"><Link to={`/lots/${lot.id}`} className="font-semibold text-ink hover:text-brass transition-colors">{lot.code}</Link></td>
-                <td className="px-5 py-3.5 text-steel text-sm">{lot.category}</td>
+                <td className="px-5 py-3.5 text-steel text-sm">{label(lotCategory, lot.category)}</td>
                 <td className="px-5 py-3.5 text-right font-medium text-sm">{lot.quantity}</td>
                 <td className="px-5 py-3.5 text-right text-sm">{lot.avg_weight_kg ? `${Number(lot.avg_weight_kg).toFixed(0)} kg` : '-'}</td>
                 <td className="px-5 py-3.5 text-right text-sm font-medium">{lot.gmd_kg ? Number(lot.gmd_kg).toFixed(3) : '-'}</td>

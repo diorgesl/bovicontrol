@@ -1,38 +1,36 @@
 import { useState } from 'react'
 import { useFetch, useCreate } from '../hooks/useApi'
+import { useLots, useFarms, useCustomers } from '../hooks/useSelects'
+import FieldSelect from '../components/ui/FieldSelect'
 import { Plus, Eye, Trash2 } from 'lucide-react'
 
 const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
-const Select = (p: any) => <select {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
 
 export default function Commercial() {
   const { data: salesData } = useFetch('/sales', { per_page: 50 })
-  const { data: lotsData } = useFetch('/lots', { per_page: 50, 'filter[status]': 'active' })
   const createSale = useCreate('/sales')
+  const { options: lots } = useLots()
+  const { options: farms } = useFarms()
+  const { options: customers } = useCustomers()
   const [show, setShow] = useState(false)
   const [sf, setSf] = useState({ lot_id: '', customer_id: '', farm_id: '', sale_date: '', price_per_arroba: '', discounts: '0', commissions: '0', taxes: '0', items: [{ animal_id: '', weight_kg: '' }] })
   const sales = salesData?.data ?? []
 
+  const resetForm = () => setSf({ lot_id: '', customer_id: '', farm_id: '', sale_date: '', price_per_arroba: '', discounts: '0', commissions: '0', taxes: '0', items: [{ animal_id: '', weight_kg: '' }] })
+
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
-        <div>
-          <h2 className="font-display text-[1.75rem] font-semibold text-ink tracking-tight">Comercial</h2>
-          <p className="text-steel text-sm mt-1">Vendas e histórico</p>
-        </div>
+        <div><h2 className="font-display text-[1.75rem] font-semibold text-ink tracking-tight">Comercial</h2><p className="text-steel text-sm mt-1">Vendas e histórico</p></div>
         <button onClick={() => setShow(!show)} className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md inline-flex items-center gap-2 transition-colors"><Plus className="h-4 w-4" /> Nova venda</button>
       </div>
 
       {show && (
-        <form onSubmit={e => { e.preventDefault(); createSale.mutate(sf); setShow(false) }}
+        <form onSubmit={e => { e.preventDefault(); createSale.mutate(sf); setShow(false); resetForm() }}
           className="bg-white border border-sand rounded-lg p-5 mb-6 grid grid-cols-3 gap-3 shadow-sm">
-          <div><label className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-steel mb-1">Lote</label>
-            <Select value={sf.lot_id} onChange={(e: any) => setSf({...sf, lot_id: e.target.value})} required>
-              <option value="">Selecione...</option>{(lotsData?.data ?? []).map((l: any) => <option key={l.id} value={l.id}>{l.code}</option>)}
-            </Select>
-          </div>
-          <Input placeholder="Cliente ID" value={sf.customer_id} onChange={(e: any) => setSf({...sf, customer_id: e.target.value})} required />
-          <Input placeholder="Fazenda ID" value={sf.farm_id} onChange={(e: any) => setSf({...sf, farm_id: e.target.value})} required />
+          <FieldSelect label="Lote" options={lots} value={sf.lot_id} onChange={(e: any) => setSf({...sf, lot_id: e.target.value})} required />
+          <FieldSelect label="Cliente" options={customers} value={sf.customer_id} onChange={(e: any) => setSf({...sf, customer_id: e.target.value})} required />
+          <FieldSelect label="Fazenda" options={farms} value={sf.farm_id} onChange={(e: any) => setSf({...sf, farm_id: e.target.value})} required />
           <Input type="date" value={sf.sale_date} onChange={(e: any) => setSf({...sf, sale_date: e.target.value})} required />
           <Input type="number" step="0.01" placeholder="Preço por @" value={sf.price_per_arroba} onChange={(e: any) => setSf({...sf, price_per_arroba: e.target.value})} required />
           <Input type="number" step="0.01" placeholder="Descontos" value={sf.discounts} onChange={(e: any) => setSf({...sf, discounts: e.target.value})} />

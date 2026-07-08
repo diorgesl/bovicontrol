@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useFetch, useCreate, useUpdate, useDelete } from '../hooks/useApi'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { label, customerType } from '../lib/labels'
 
 const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
-const Select = (p: any) => <select {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
 
 export default function Customers() {
   const { data, isLoading } = useFetch('/customers', { per_page: 50 })
@@ -33,9 +33,9 @@ export default function Customers() {
           <Input placeholder="CPF/CNPJ" value={f.document} onChange={(e: any) => setF({...f, document: e.target.value})} />
           <Input placeholder="Telefone" value={f.phone} onChange={(e: any) => setF({...f, phone: e.target.value})} />
           <Input type="email" placeholder="E-mail" value={f.email} onChange={(e: any) => setF({...f, email: e.target.value})} />
-          <Select value={f.customer_type} onChange={(e: any) => setF({...f, customer_type: e.target.value})}>
-            <option value="slaughterhouse">Frigorífico</option><option value="broker">Intermediador</option><option value="other">Outro</option>
-          </Select>
+          <select value={f.customer_type} onChange={(e: any) => setF({...f, customer_type: e.target.value})} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10">
+            {Object.entries(customerType).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
           <div className="col-span-2 flex gap-3">
             <button type="submit" className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors">{editId ? 'Salvar' : 'Cadastrar'}</button>
             <button type="button" onClick={resetForm} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md">Cancelar</button>
@@ -53,7 +53,7 @@ export default function Customers() {
                 <td className="px-4 py-3 text-sm font-semibold text-ink">{c.name}</td>
                 <td className="px-4 py-3 text-steel text-sm">{c.document || '-'}</td>
                 <td className="px-4 py-3 text-sm">{c.phone || '-'}</td>
-                <td className="px-4 py-3 text-steel text-sm">{c.customer_type}</td>
+                <td className="px-4 py-3 text-steel text-sm">{label(customerType, c.customer_type)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1 justify-end">
                     <button onClick={() => { setF({ name: c.name, document: c.document || '', email: c.email || '', phone: c.phone || '', customer_type: c.customer_type }); setEditId(c.id); setShow(true) }} className="p-1.5 text-steel/40 hover:text-brass transition-colors rounded" title="Editar"><Pencil className="h-3.5 w-3.5" /></button>

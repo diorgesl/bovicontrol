@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useFetch, useCreate, useUpdate, useDelete } from '../hooks/useApi'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { label, supplierCategory } from '../lib/labels'
+import FieldSelect from '../components/ui/FieldSelect'
 
 const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
-const Select = (p: any) => <select {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
 
 export default function Suppliers() {
   const { data, isLoading } = useFetch('/suppliers', { per_page: 50 })
@@ -33,9 +34,7 @@ export default function Suppliers() {
           <Input placeholder="CPF/CNPJ" value={f.document} onChange={(e: any) => setF({...f, document: e.target.value})} />
           <Input placeholder="Telefone" value={f.phone} onChange={(e: any) => setF({...f, phone: e.target.value})} />
           <Input type="email" placeholder="E-mail" value={f.email} onChange={(e: any) => setF({...f, email: e.target.value})} />
-          <Select value={f.category} onChange={(e: any) => setF({...f, category: e.target.value})}>
-            <option value="animal_supplier">Fornecedor de Animais</option><option value="feed_supplier">Insumos</option><option value="vet">Veterinário</option><option value="other">Outro</option>
-          </Select>
+          <FieldSelect label="Categoria" options={Object.entries(supplierCategory).map(([v, l]) => ({ value: v, label: l }))} value={f.category} onChange={(e: any) => setF({...f, category: e.target.value})} />
           <div className="col-span-2 flex gap-3">
             <button type="submit" className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors">{editId ? 'Salvar' : 'Cadastrar'}</button>
             <button type="button" onClick={resetForm} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md">Cancelar</button>
@@ -53,7 +52,7 @@ export default function Suppliers() {
                 <td className="px-4 py-3 text-sm font-semibold text-ink">{s.name}</td>
                 <td className="px-4 py-3 text-steel text-sm">{s.document || '-'}</td>
                 <td className="px-4 py-3 text-sm">{s.phone || '-'}</td>
-                <td className="px-4 py-3 text-steel text-sm">{s.category}</td>
+                <td className="px-4 py-3 text-steel text-sm">{label(supplierCategory, s.category)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1 justify-end">
                     <button onClick={() => { setF({ name: s.name, document: s.document || '', email: s.email || '', phone: s.phone || '', category: s.category }); setEditId(s.id); setShow(true) }} className="p-1.5 text-steel/40 hover:text-brass transition-colors rounded" title="Editar"><Pencil className="h-3.5 w-3.5" /></button>

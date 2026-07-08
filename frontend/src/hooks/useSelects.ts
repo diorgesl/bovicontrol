@@ -1,0 +1,68 @@
+import { useFetch } from './useApi'
+
+interface Option {
+  value: string
+  label: string
+}
+
+export function useLots(farmId?: string): { options: Option[]; isLoading: boolean } {
+  const params: Record<string, any> = { per_page: 100 }
+  if (farmId) params['filter[status]'] = 'active'
+  const { data, isLoading } = useFetch('/lots', params)
+  return {
+    options: (data?.data ?? []).map((l: any) => ({ value: l.id, label: l.code })),
+    isLoading,
+  }
+}
+
+export function useFarms(): { options: Option[]; isLoading: boolean } {
+  const { data, isLoading } = useFetch('/farms', { per_page: 50 })
+  return {
+    options: (data?.data ?? []).map((f: any) => ({ value: f.id, label: f.name })),
+    isLoading,
+  }
+}
+
+export function useCategories(type?: 'cost' | 'revenue'): { options: Option[]; isLoading: boolean } {
+  const params: Record<string, any> = { per_page: 50 }
+  if (type) params['filter[type]'] = type
+  const { data, isLoading } = useFetch('/categories', params)
+  return {
+    options: (data?.data ?? []).map((c: any) => ({ value: c.id, label: c.name })),
+    isLoading,
+  }
+}
+
+export function useCustomers(): { options: Option[]; isLoading: boolean } {
+  const { data, isLoading } = useFetch('/customers', { per_page: 50 })
+  return {
+    options: (data?.data ?? []).map((c: any) => ({ value: c.id, label: c.name })),
+    isLoading,
+  }
+}
+
+export function useSuppliers(): { options: Option[]; isLoading: boolean } {
+  const { data, isLoading } = useFetch('/suppliers', { per_page: 50 })
+  return {
+    options: (data?.data ?? []).map((s: any) => ({ value: s.id, label: s.name })),
+    isLoading,
+  }
+}
+
+export function useAnimals(lotId: string): { options: Option[]; isLoading: boolean } {
+  const { data, isLoading } = useFetch('/animals', { 'filter[lot_id]': lotId, per_page: 500 })
+  return {
+    options: (data?.data ?? []).filter((a: any) => a.status === 'active').map((a: any) => ({ value: a.id, label: `${a.tag} (${Number(a.current_weight_kg || a.initial_weight_kg).toFixed(0)} kg)` })),
+    isLoading,
+  }
+}
+
+export function useBreeds(): { options: { value: string; label: string }[] } {
+  return {
+    options: [
+      'Nelore', 'Nelore PO', 'Angus', 'Brahman', 'Brangus', 'Tabapuã',
+      'Guzerá', 'Gir', 'Senepol', 'Hereford', 'Braford', 'Charolês',
+      'Simmental', 'Bonsmara', 'Canchim', 'Caracu', 'Wagyu',
+    ].map(b => ({ value: b, label: b })),
+  }
+}

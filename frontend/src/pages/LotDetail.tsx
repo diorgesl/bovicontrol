@@ -1,5 +1,8 @@
 import { useParams, Link } from 'react-router-dom'
 import { useFetch, useCreate } from '../hooks/useApi'
+import { useFarms, useAnimals, useBreeds } from '../hooks/useSelects'
+import FieldSelect from '../components/ui/FieldSelect'
+import { label, lotCategory, animalStatus } from '../lib/labels'
 import { Plus, ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 
@@ -18,6 +21,9 @@ export default function LotDetail() {
   const [wa, setWa] = useState('')
   const [wk, setWk] = useState('')
   const lot = data?.data
+  const { options: farmOptions } = useFarms()
+  const { options: animalOptions } = useAnimals(id || '')
+  const { options: breedOptions } = useBreeds()
 
   if (isLoading) return <div className="text-steel text-sm">Carregando...</div>
   if (!lot) return <div className="text-clay">Lote não encontrado</div>
@@ -41,7 +47,7 @@ export default function LotDetail() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <h2 className="font-display text-[1.75rem] font-semibold text-ink tracking-tight">Lote {lot.code}</h2>
-          <p className="text-steel text-sm mt-1">{lot.description || lot.category} · {lot.purpose}</p>
+          <p className="text-steel text-sm mt-1">{lot.description || label(lotCategory, lot.category)} · {lot.purpose}</p>
         </div>
         <div className="flex gap-2">
           {lot.status === 'active' && (
@@ -71,10 +77,10 @@ export default function LotDetail() {
           className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
           <Input placeholder="Brinco" value={af.tag} onChange={(e: any) => setAf({...af, tag: e.target.value})} required />
           <Select value={af.sex} onChange={(e: any) => setAf({...af, sex: e.target.value})}><option value="male">Macho</option><option value="female">Fêmea</option></Select>
-          <Input placeholder="Raça" value={af.breed} onChange={(e: any) => setAf({...af, breed: e.target.value})} />
+          <FieldSelect label="Raça" options={breedOptions} value={af.breed} onChange={(e: any) => setAf({...af, breed: e.target.value})} placeholder="Selecione..." />
           <Input type="number" step="0.1" placeholder="Peso inicial (kg)" value={af.initial_weight_kg} onChange={(e: any) => setAf({...af, initial_weight_kg: e.target.value})} required />
           <Input type="date" value={af.entry_date} onChange={(e: any) => setAf({...af, entry_date: e.target.value})} required />
-          <Input placeholder="Fazenda ID" value={af.farm_id} onChange={(e: any) => setAf({...af, farm_id: e.target.value})} required />
+          <FieldSelect label="Fazenda" options={farmOptions} value={af.farm_id} onChange={(e: any) => setAf({...af, farm_id: e.target.value})} required />
           <div className="col-span-3 flex gap-3">
             <button type="submit" className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors">Adicionar animal</button>
             <button type="button" onClick={() => setShowAnimal(false)} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md hover:border-leather transition-colors">Cancelar</button>
@@ -84,9 +90,9 @@ export default function LotDetail() {
 
       {showWeight && (
         <form onSubmit={e => { e.preventDefault(); createAnimal.mutate({ animal_id: wa, weight_kg: Number(wk), weighed_at: new Date().toISOString().slice(0,10) }); setShowWeight(false) }}
-          className="bg-white border border-sand rounded-lg p-5 mb-4 flex gap-3 shadow-sm">
-          <Input placeholder="Animal ID" value={wa} onChange={(e: any) => setWa(e.target.value)} required />
-          <Input type="number" step="0.1" placeholder="Peso (kg)" value={wk} onChange={(e: any) => setWk(e.target.value)} required />
+          className="bg-white border border-sand rounded-lg p-5 mb-4 flex gap-3 items-end shadow-sm">
+          <div className="flex-1"><FieldSelect label="Animal" options={animalOptions} value={wa} onChange={(e: any) => setWa(e.target.value)} required /></div>
+          <div className="w-40"><Input type="number" step="0.1" placeholder="Peso (kg)" value={wk} onChange={(e: any) => setWk(e.target.value)} required /></div>
           <button type="submit" className="bg-brass hover:bg-[#A0700A] text-white font-medium text-sm px-4 py-2 rounded-md transition-colors shrink-0">Registrar</button>
         </form>
       )}
@@ -108,7 +114,7 @@ export default function LotDetail() {
                 <td className="px-5 py-3 text-steel text-sm">{a.breed || '-'}</td>
                 <td className="px-5 py-3 text-sm">{Number(a.initial_weight_kg).toFixed(1)} kg</td>
                 <td className="px-5 py-3 text-sm font-medium">{a.current_weight_kg ? `${Number(a.current_weight_kg).toFixed(1)} kg` : '-'}</td>
-                <td className="px-5 py-3"><span className={`inline-flex text-[0.625rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${a.status === 'active' ? 'bg-moss/10 text-moss' : 'bg-steel/10 text-steel'}`}>{a.status}</span></td>
+                <td className="px-5 py-3"><span className={`inline-flex text-[0.625rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${a.status === 'active' ? 'bg-moss/10 text-moss' : 'bg-steel/10 text-steel'}`}>{label(animalStatus, a.status)}</span></td>
               </tr>
             ))}
           </tbody>
