@@ -17,7 +17,6 @@ return new class extends Migration {
             $table->timestampTz('updated_at')->useCurrent();
             $table->softDeletes('deleted_at');
             $table->uuid('created_by');
-            $table->foreign('parent_id')->references('id')->on('categories');
         });
     }
     public function down(): void { Schema::dropIfExists('categories'); }
