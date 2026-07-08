@@ -35,7 +35,7 @@ class CategorySeeder extends Seeder
                 'color' => $cat['color'],
                 'created_at' => now(),
                 'updated_at' => now(),
-                'created_by' => 'system',
+                'created_by' => '00000000-0000-0000-0000-000000000099',
             ]);
         }
     }
