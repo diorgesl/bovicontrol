@@ -73,7 +73,7 @@ export default function LotDetail() {
       </div>
 
       {showAnimal && (
-        <form onSubmit={e => { e.preventDefault(); createAnimal.mutate(af); setShowAnimal(false) }}
+        <form onSubmit={e => { e.preventDefault(); createAnimal.mutateAsync(af).then(() => setShowAnimal(false)).catch(() => {}) }}
           className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
           <Input placeholder="Brinco" value={af.tag} onChange={(e: any) => setAf({...af, tag: e.target.value})} required />
           <Select value={af.sex} onChange={(e: any) => setAf({...af, sex: e.target.value})}><option value="male">Macho</option><option value="female">Fêmea</option></Select>
@@ -89,7 +89,7 @@ export default function LotDetail() {
       )}
 
       {showWeight && (
-        <form onSubmit={e => { e.preventDefault(); createAnimal.mutate({ animal_id: wa, weight_kg: Number(wk), weighed_at: new Date().toISOString().slice(0,10) }); setShowWeight(false) }}
+        <form onSubmit={e => { e.preventDefault(); createAnimal.mutateAsync({ animal_id: wa, weight_kg: Number(wk), weighed_at: new Date().toISOString().slice(0,10) }).then(() => setShowWeight(false)).catch(() => {}) }}
           className="bg-white border border-sand rounded-lg p-5 mb-4 flex gap-3 items-end shadow-sm">
           <div className="flex-1"><FieldSelect label="Animal" options={animalOptions} value={wa} onChange={(e: any) => setWa(e.target.value)} required /></div>
           <div className="w-40"><Input type="number" step="0.1" placeholder="Peso (kg)" value={wk} onChange={(e: any) => setWk(e.target.value)} required /></div>

@@ -9,6 +9,8 @@ import Financial from './pages/Financial'
 import Commercial from './pages/Commercial'
 import Suppliers from './pages/Suppliers'
 import Customers from './pages/Customers'
+import Areas from './pages/Areas'
+import Inputs from './pages/Inputs'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
 
@@ -33,6 +35,8 @@ export default function App() {
             <Route path="commercial" element={<Commercial />} />
             <Route path="suppliers" element={<Suppliers />} />
             <Route path="customers" element={<Customers />} />
+            <Route path="areas" element={<Areas />} />
+            <Route path="insumos" element={<Inputs />} />
           </Route>
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

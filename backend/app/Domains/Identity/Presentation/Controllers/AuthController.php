@@ -27,7 +27,7 @@ final class AuthController extends Controller
         } catch (\RuntimeException $e) {
             return response()->json([
                 'error' => ['code' => 'AUTH_ERROR', 'message' => $e->getMessage()],
-            ], $e->getCode() ?: 500);
+            ], (int) ($e->getCode()) ?: 500);
         }
     }
 

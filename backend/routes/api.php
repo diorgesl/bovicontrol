@@ -38,6 +38,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('health-records', \App\Domains\Livestock\Presentation\Controllers\HealthController::class)->only(['index', 'store']);
         Route::post('mortality-records', [\App\Domains\Livestock\Presentation\Controllers\MortalityController::class, 'store']);
         Route::post('movements', [\App\Domains\Livestock\Presentation\Controllers\MovementController::class, 'store']);
+        Route::apiResource('inputs', \App\Domains\Livestock\Presentation\Controllers\InputController::class);
 
         // Financial
         Route::apiResource('categories', \App\Domains\Financial\Presentation\Controllers\CategoryController::class);

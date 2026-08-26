@@ -30,6 +30,11 @@ final class FarmController extends Controller
             'total_area_ha' => ['nullable', 'numeric'],
             'usable_area_ha' => ['nullable', 'numeric'],
             'capacity' => ['nullable', 'integer'],
+            'area_type' => ['string', 'in:owned,leased'],
+            'lessor_name' => ['nullable', 'string', 'max:255', 'required_if:area_type,leased'],
+            'lessor_phone' => ['nullable', 'string', 'max:20'],
+            'payment_type' => ['nullable', 'string', 'in:monthly,per_animal', 'required_if:area_type,leased'],
+            'payment_value' => ['nullable', 'numeric', 'min:0', 'required_if:area_type,leased'],
             'address' => ['nullable', 'array'],
             'coordinates' => ['nullable', 'array'],
         ]);
@@ -38,6 +43,11 @@ final class FarmController extends Controller
             'id' => $id, 'company_id' => $data['company_id'], 'name' => $data['name'],
             'code' => $data['code'] ?? null, 'total_area_ha' => $data['total_area_ha'] ?? null,
             'usable_area_ha' => $data['usable_area_ha'] ?? null, 'capacity' => $data['capacity'] ?? null,
+            'area_type' => $data['area_type'] ?? 'owned',
+            'lessor_name' => $data['lessor_name'] ?? null,
+            'lessor_phone' => $data['lessor_phone'] ?? null,
+            'payment_type' => $data['payment_type'] ?? null,
+            'payment_value' => $data['payment_value'] ?? null,
             'address' => json_encode($data['address'] ?? []), 'coordinates' => json_encode($data['coordinates'] ?? []),
             'status' => 'active', 'created_at' => now(), 'updated_at' => now(), 'created_by' => $request->user()?->id,
         ]);
@@ -58,6 +68,11 @@ final class FarmController extends Controller
             'total_area_ha' => ['nullable', 'numeric'], 'usable_area_ha' => ['nullable', 'numeric'],
             'capacity' => ['nullable', 'integer'], 'address' => ['nullable', 'array'],
             'coordinates' => ['nullable', 'array'], 'status' => ['string', 'in:active,inactive,leased'],
+            'area_type' => ['string', 'in:owned,leased'],
+            'lessor_name' => ['nullable', 'string', 'max:255'],
+            'lessor_phone' => ['nullable', 'string', 'max:20'],
+            'payment_type' => ['nullable', 'string', 'in:monthly,per_animal'],
+            'payment_value' => ['nullable', 'numeric', 'min:0'],
         ]);
         $farm = DB::table('farms')->where('id', $id)->whereNull('deleted_at')->first();
         if (! $farm) { return response()->json(['error' => ['code' => 'NOT_FOUND', 'message' => 'Farm not found']], 404); }

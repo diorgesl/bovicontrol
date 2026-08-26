@@ -31,6 +31,9 @@ final class LotController extends Controller
             'purpose' => ['string', 'in:fattening,breeding,rearing'],
             'start_date' => ['required', 'date', 'before_or_equal:today'],
             'expected_end_date' => ['nullable', 'date', 'after:start_date'],
+            'capital_invested' => ['nullable', 'numeric', 'min:0'],
+            'females_count' => ['nullable', 'integer', 'min:0'],
+            'males_count' => ['nullable', 'integer', 'min:0'],
             'notes' => ['nullable', 'string'],
         ]);
         $id = (string) Str::uuid();
@@ -42,7 +45,10 @@ final class LotController extends Controller
             'expected_end_date' => $data['expected_end_date'] ?? null,
             'notes' => $data['notes'] ?? null,
             'status' => 'active', 'quantity' => 0,
-            'capital_invested' => 0, 'total_costs' => 0, 'total_revenues' => 0,
+            'females_count' => $data['females_count'] ?? 0,
+            'males_count' => $data['males_count'] ?? 0,
+            'capital_invested' => $data['capital_invested'] ?? 0,
+            'total_costs' => 0, 'total_revenues' => 0,
             'created_at' => now(), 'updated_at' => now(), 'created_by' => $request->user()?->id ?? 'system',
         ]);
         return response()->json(['data' => DB::table('lots')->where('id', $id)->first()], 201);
@@ -65,6 +71,9 @@ final class LotController extends Controller
         $data = $request->validate([
             'description' => ['nullable', 'string', 'max:255'],
             'expected_end_date' => ['nullable', 'date'],
+            'capital_invested' => ['nullable', 'numeric', 'min:0'],
+            'females_count' => ['nullable', 'integer', 'min:0'],
+            'males_count' => ['nullable', 'integer', 'min:0'],
             'notes' => ['nullable', 'string'],
         ]);
         DB::table('lots')->where('id', $id)->update(array_merge($data, ['updated_at' => now()]));

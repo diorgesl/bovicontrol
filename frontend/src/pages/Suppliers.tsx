@@ -28,7 +28,7 @@ export default function Suppliers() {
       </div>
 
       {show && (
-        <form onSubmit={e => { e.preventDefault(); editId ? updateSupplier.mutate({ id: editId, ...f }) : createSupplier.mutate(f); resetForm() }}
+        <form onSubmit={e => { e.preventDefault(); const a = editId ? updateSupplier.mutateAsync({ id: editId, ...f }) : createSupplier.mutateAsync(f); a.then(() => resetForm()).catch(() => {}) }}
           className="bg-white border border-sand rounded-lg p-5 mb-6 grid grid-cols-2 gap-3 shadow-sm">
           <div className="col-span-2"><Input placeholder="Nome" value={f.name} onChange={(e: any) => setF({...f, name: e.target.value})} required /></div>
           <Input placeholder="CPF/CNPJ" value={f.document} onChange={(e: any) => setF({...f, document: e.target.value})} />

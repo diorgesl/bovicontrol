@@ -6,6 +6,12 @@ import FieldSelect from '../components/ui/FieldSelect'
 import { label, lotCategory } from '../lib/labels'
 import { Plus, Pencil, Trash2, Eye } from 'lucide-react'
 
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div><label className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-steel mb-1">{label}</label>{children}</div>
+)
+const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
+const Select = (p: any) => <select {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
+
 export default function LotList() {
   const { data, isLoading } = useFetch('/lots', { per_page: 50 })
   const createLot = useCreate('/lots')
@@ -13,17 +19,11 @@ export default function LotList() {
   const deleteLot = useDelete('/lots')
   const [show, setShow] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
-  const [f, setF] = useState({ farm_id: '', code: '', category: 'fattening', purpose: 'fattening', start_date: '', expected_end_date: '', description: '' })
+  const [f, setF] = useState({ farm_id: '', code: '', category: 'fattening', purpose: 'fattening', start_date: '', expected_end_date: '', description: '', capital_invested: '', females_count: '', males_count: '' })
 
   const { options: farmOptions } = useFarms()
   const lots = data?.data ?? []
   if (isLoading) return <div className="text-steel text-sm">Carregando...</div>
-
-  const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div><label className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-steel mb-1">{label}</label>{children}</div>
-  )
-  const Input = (p: any) => <input {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink placeholder:text-steel/40 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
-  const Select = (p: any) => <select {...p} className="w-full border border-sand rounded-md px-3 py-2 text-sm bg-white text-ink focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/10" />
 
   return (
     <div>
@@ -38,7 +38,7 @@ export default function LotList() {
       </div>
 
       {show && (
-        <form onSubmit={e => { e.preventDefault(); editId ? updateLot.mutate({ id: editId, ...f }) : createLot.mutate(f); setShow(false); setEditId(null) }} className="bg-white border border-sand rounded-lg p-5 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4 shadow-sm">
+        <form onSubmit={e => { e.preventDefault(); const payload: any = { ...f }; if (!payload.expected_end_date) delete payload.expected_end_date; if (!payload.description) delete payload.description; if (!payload.capital_invested) delete payload.capital_invested; if (!payload.females_count) delete payload.females_count; if (!payload.males_count) delete payload.males_count; const action = editId ? updateLot.mutateAsync({ id: editId, ...payload }) : createLot.mutateAsync(payload); action.then(() => { setShow(false); setEditId(null) }).catch(() => {}) }} className="bg-white border border-sand rounded-lg p-5 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4 shadow-sm">
           <div className="col-span-2 md:col-span-1"><Field label="Código"><Input placeholder="ex: L22" value={f.code} onChange={(e: any) => setF({...f, code: e.target.value})} required /></Field></div>
           <Field label="Categoria">
             <Select value={f.category} onChange={(e: any) => setF({...f, category: e.target.value})}>
@@ -48,8 +48,31 @@ export default function LotList() {
           <Field label="Início"><Input type="date" value={f.start_date} onChange={(e: any) => setF({...f, start_date: e.target.value})} required /></Field>
           <Field label="Venda prevista"><Input type="date" value={f.expected_end_date} onChange={(e: any) => setF({...f, expected_end_date: e.target.value})} /></Field>
           <div className="col-span-2"><FieldSelect label="Fazenda" options={farmOptions} value={f.farm_id} onChange={(e: any) => setF({...f, farm_id: e.target.value})} required /></div>
+          <Field label="Investimento (R$)">
+            <Input type="number" step="0.01" placeholder="0,00" value={f.capital_invested}
+              onChange={(e: any) => setF({...f, capital_invested: e.target.value})} />
+          </Field>
+          <Field label="Fêmeas (qtd.)">
+            <Input type="number" step="1" min="0" placeholder="0" value={f.females_count}
+              onChange={(e: any) => setF({...f, females_count: e.target.value})} />
+          </Field>
+          <Field label="Machos (qtd.)">
+            <Input type="number" step="1" min="0" placeholder="0" value={f.males_count}
+              onChange={(e: any) => setF({...f, males_count: e.target.value})} />
+          </Field>
+          {(createLot.isError || updateLot.isError) && (
+            <div className="col-span-2 md:col-span-4 text-sm text-clay bg-clay/5 border border-clay/20 rounded-md px-3 py-2">
+              {(createLot.error as any)?.response?.data?.error?.message
+                || (updateLot.error as any)?.response?.data?.error?.message
+                || (createLot.error as any)?.response?.data?.message
+                || (updateLot.error as any)?.response?.data?.message
+                || 'Erro ao salvar lote'}
+            </div>
+          )}
           <div className="col-span-2 md:col-span-4 flex gap-3">
-            <button type="submit" className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors">{editId ? 'Salvar' : 'Criar lote'}</button>
+            <button type="submit" disabled={createLot.isPending || updateLot.isPending} className="bg-leather hover:bg-[#3D2218] text-paper font-medium text-sm px-4 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              {createLot.isPending || updateLot.isPending ? 'Salvando...' : editId ? 'Salvar' : 'Criar lote'}
+            </button>
             <button type="button" onClick={() => { setShow(false); setEditId(null) }} className="bg-white border border-sand text-ink font-medium text-sm px-4 py-2 rounded-md hover:border-leather hover:text-leather transition-colors">Cancelar</button>
           </div>
         </form>
@@ -78,7 +101,7 @@ export default function LotList() {
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-1 justify-end">
                     <Link to={`/lots/${lot.id}`} className="p-1.5 text-steel/40 hover:text-ink transition-colors rounded" title="Ver"><Eye className="h-3.5 w-3.5" /></Link>
-                    <button onClick={() => { setF({ farm_id: lot.farm_id, code: lot.code, category: lot.category, purpose: lot.purpose, start_date: lot.start_date, expected_end_date: lot.expected_end_date || '', description: lot.description || '' }); setEditId(lot.id); setShow(true) }} className="p-1.5 text-steel/40 hover:text-brass transition-colors rounded" title="Editar"><Pencil className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => { setF({ farm_id: lot.farm_id, code: lot.code, category: lot.category, purpose: lot.purpose, start_date: lot.start_date, expected_end_date: lot.expected_end_date || '', description: lot.description || '', capital_invested: lot.capital_invested ? String(Number(lot.capital_invested)) : '', females_count: lot.females_count ? String(lot.females_count) : '', males_count: lot.males_count ? String(lot.males_count) : '' }); setEditId(lot.id); setShow(true) }} className="p-1.5 text-steel/40 hover:text-brass transition-colors rounded" title="Editar"><Pencil className="h-3.5 w-3.5" /></button>
                     <button onClick={() => { if (confirm('Excluir?')) deleteLot.mutate(lot.id) }} className="p-1.5 text-steel/40 hover:text-clay transition-colors rounded" title="Excluir"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </td>

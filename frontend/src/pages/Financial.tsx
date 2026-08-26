@@ -47,7 +47,7 @@ export default function Financial() {
       </div>
 
       {showCost && (
-        <form onSubmit={e => { e.preventDefault(); createCost.mutate(cf); setShowCost(false); setCf({ category_id: '', description: '', amount: '', cost_date: '', lot_id: '', farm_id: '' }) }}
+        <form onSubmit={e => { e.preventDefault(); createCost.mutateAsync(cf).then(() => { setShowCost(false); setCf({ category_id: '', description: '', amount: '', cost_date: '', lot_id: '', farm_id: '' }) }).catch(() => {}) }}
           className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
           <Input placeholder="Descrição" value={cf.description} onChange={(e: any) => setCf({...cf, description: e.target.value})} required />
           <Input type="number" step="0.01" placeholder="Valor (R$)" value={cf.amount} onChange={(e: any) => setCf({...cf, amount: e.target.value})} required />
@@ -63,7 +63,7 @@ export default function Financial() {
       )}
 
       {showRevenue && (
-        <form onSubmit={e => { e.preventDefault(); createRevenue.mutate(rf); setShowRevenue(false); setRf({ category_id: '', description: '', amount: '', revenue_date: '', lot_id: '', farm_id: '' }) }}
+        <form onSubmit={e => { e.preventDefault(); createRevenue.mutateAsync(rf).then(() => { setShowRevenue(false); setRf({ category_id: '', description: '', amount: '', revenue_date: '', lot_id: '', farm_id: '' }) }).catch(() => {}) }}
           className="bg-white border border-sand rounded-lg p-5 mb-4 grid grid-cols-3 gap-3 shadow-sm">
           <Input placeholder="Descrição" value={rf.description} onChange={(e: any) => setRf({...rf, description: e.target.value})} required />
           <Input type="number" step="0.01" placeholder="Valor (R$)" value={rf.amount} onChange={(e: any) => setRf({...rf, amount: e.target.value})} required />
